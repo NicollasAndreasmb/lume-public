@@ -1,0 +1,12 @@
+# Formatos binários: sem diff textual nem conversão de fim de linha.
+# O repositório não usa Git LFS — o único asset (src/imports/LOGO_LUME_Horizontal.png)
+# tem ~120 KB e vai direto no Git, sem depender de suporte a LFS no deploy.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.ico   binary
+*.pdf   binary
+*.woff  binary
+*.woff2 binary

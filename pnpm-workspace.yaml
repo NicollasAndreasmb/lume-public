@@ -1,0 +1,8 @@
+allowBuilds:
+  core-js: false
+
+# Correções de segurança em dependências transitivas (pnpm audit):
+# dompurify vem de jspdf, source-map-js de vite/@tailwindcss/vite.
+overrides:
+  dompurify: ^3.4.17
+  source-map-js: ^1.2.2

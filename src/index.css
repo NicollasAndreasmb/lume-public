@@ -1,0 +1,305 @@
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap');
+@import 'tailwindcss';
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+:root {
+  --bg: #F7F6F3;
+  --surface: #FFFFFF;
+  --fg: #1A2E4A;
+  --fg-2: #3A4E66;
+  /* #606C7C (era #6E7C8E): mesmo matiz, escurecido o mínimo para atingir
+     contraste AA (4,5:1) sobre --surface, --bg e --primary-light. */
+  --muted: #606C7C;
+  --border: #DFE3EA;
+  --border-light: #ECEEF2;
+  --primary: #1A2E4A;
+  --primary-light: #E8EEF6;
+  --primary-fg: #FFFFFF;
+  --amber: #D4991A;
+  --amber-light: #FEF5E0;
+  --green: #2E7A56;
+  --green-light: #E4F2EB;
+  --red: #8C3030;
+  --red-light: #FAECEC;
+  --radius: 5px;
+  --teal: #3A8C8C;
+  --teal-light: #E4F2F2;
+  --purple: #7C5CA8;
+  --purple-light: #F0EBFA;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+button { font-family: inherit; cursor: pointer; }
+input, textarea, select { font-family: inherit; }
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 3px; }
+
+a { color: inherit; text-decoration: none; }
+
+::placeholder { color: var(--muted); }
+
+.print-only { display: none; }
+
+/* Responsivo — tablet (<=900px) e celular (<=640px). Duas peças:
+   1. .app-nav / .nav-toggle / .nav-backdrop (ver Nav.tsx): abaixo de 900px
+      o menu lateral fixo vira uma gaveta (drawer) que desliza por cima do
+      conteúdo, acionada por um botão hambúrguer — sem isso o menu de 216px
+      sozinho já não deixa espaço útil de tela num celular.
+   2. .grid-responsive / .table-scroll: os grids de formulário (2-4
+      colunas) e tabelas (várias colunas em px) de cada tela continuam com
+      seu layout normal em `style` — essas classes só entram em ação abaixo
+      do breakpoint, via !important (única forma de vencer o style inline
+      só nesse caso). */
+
+.nav-toggle { display: none; }
+.nav-backdrop { display: none; }
+
+@media (max-width: 900px) {
+  .app-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 150;
+    transform: translateX(-100%);
+    /* Fechada, a gaveta também sai da árvore de acessibilidade e da ordem
+       do Tab (visibility), não só da tela — senão leitores de tela e o
+       teclado navegariam por botões invisíveis. O atraso na visibility
+       deixa a animação de saída terminar antes de esconder. */
+    visibility: hidden;
+    transition: transform 0.2s ease-out, visibility 0s linear 0.2s;
+    box-shadow: 4px 0 24px rgba(0,0,0,0.15);
+  }
+  .app-nav.nav-open { transform: translateX(0); visibility: visible; transition: transform 0.2s ease-out, visibility 0s; }
+
+  .nav-toggle {
+    display: flex;
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 151;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .nav-backdrop.nav-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(27, 26, 23, 0.4);
+    z-index: 149;
+  }
+
+  .app-main { padding-top: 56px !important; }
+}
+
+@media (max-width: 640px) {
+  .grid-responsive { grid-template-columns: 1fr !important; }
+  .grid-responsive-2 { grid-template-columns: 1fr 1fr !important; }
+}
+
+/* overflow-x:auto no container; o filho direto (uma única div envolvendo
+   cabeçalho + linhas) leva um minWidth inline explícito em px — precisa
+   ser UM wrapper compartilhado, não por linha, senão cada linha calcularia
+   sua própria largura de coluna "fr" e a tabela desalinharia entre si. */
+.table-scroll { overflow-x: auto; overflow-y: hidden; }
+
+/* Abas (perfil do paciente, configurações): rolam na própria linha quando
+   não cabem. Sem isso a linha de abas ficava mais larga que a tela e, ao
+   tocar numa aba à direita, o navegador rolava o contêiner overflow:hidden
+   da tela inteira — o conteúdo ficava deslocado e cortado, sem barra para
+   voltar. */
+.tabs-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.tabs-scroll > button { white-space: nowrap; flex-shrink: 0; }
+
+@media (max-width: 640px) {
+  /* Cabeçalho com título + botões: os botões descem para a linha de baixo
+     em vez de espremer o título em uma palavra por linha. */
+  .header-wrap { flex-wrap: wrap; gap: 12px; }
+  /* Linha de agendamento: selo e botões de status descem para baixo do nome. */
+  .row-wrap { flex-wrap: wrap; row-gap: 10px !important; }
+  .row-wrap > .row-main { flex: 1 1 calc(100% - 90px) !important; }
+  /* Supervisão: lista da equipe em cima, detalhe embaixo. */
+  .split-responsive { flex-direction: column !important; }
+  .split-responsive > .split-aside {
+    width: auto !important; min-width: 0 !important; max-height: 35vh;
+    border-right: none !important; border-bottom: 1px solid var(--border);
+  }
+  .split-responsive > .split-main { padding: 20px 16px !important; min-height: 0; }
+
+  /* Tabela de Objetivos vira lista de cartões: nome + status na primeira
+     linha, paciente e progresso abaixo, ações sempre visíveis (sem rolar a
+     tabela para o lado). */
+  .objectives-table .obj-head { display: none !important; }
+  .objectives-table .obj-row {
+    grid-template-columns: 1fr auto !important; min-width: 0 !important;
+    row-gap: 8px !important; padding: 14px 16px !important;
+  }
+  .objectives-table .obj-row > * { grid-column: 1 / -1; }
+  .objectives-table .obj-row > .obj-name { grid-column: 1; }
+  .objectives-table .obj-row > .obj-status { grid-column: 2; justify-self: end; align-self: start; }
+  .objectives-table .obj-row > .obj-evolution { display: none; }
+
+  /* Lista de Pacientes: cartão com nome e status; aplicador(a) e último
+     atendimento numa linha abaixo. */
+  .patients-table .pt-head { display: none !important; }
+  .patients-table .pt-row {
+    grid-template-columns: 1fr auto !important; min-width: 0 !important;
+    row-gap: 6px; column-gap: 12px;
+  }
+  .patients-table .pt-row > .pt-age, .patients-table .pt-row > .pt-arrow { display: none; }
+  .patients-table .pt-row > .pt-status { grid-column: 2; grid-row: 1; justify-self: end; }
+  .patients-table .pt-row > .pt-aplicador { grid-column: 1; padding-left: 38px; font-size: 12.5px !important; }
+  .patients-table .pt-row > .pt-last { grid-column: 2; justify-self: end; font-size: 12px !important; }
+
+  /* Linhas genéricas em grade que viram cartão (perfil do paciente):
+     .cr-main à esquerda, .cr-side à direita, .cr-full em linha própria,
+     .cr-hide some (ex.: minigráfico, que não cabe). */
+  .card-row { grid-template-columns: 1fr auto !important; min-width: 0 !important; row-gap: 8px !important; }
+  .card-row > .cr-main { grid-column: 1; }
+  .card-row > .cr-side { grid-column: 2; justify-self: end; align-self: start; }
+  .card-row > .cr-full { grid-column: 1 / -1; }
+  .card-row > .cr-hide { display: none; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  html, body, #root { height: auto !important; }
+  main { overflow: visible !important; }
+}
+
+/* Acessibilidade — controlado por src/components/AccessibilityMenu.tsx.
+   O tamanho de texto em si é ajustado via `zoom` no <html> (ver nota
+   técnica no cabeçalho daquele arquivo), não por regra CSS aqui. */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-a11y-motion='reduced'] *,
+html[data-a11y-motion='reduced'] *::before,
+html[data-a11y-motion='reduced'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-a11y-readable] body {
+  letter-spacing: 0.03em;
+  word-spacing: 0.12em;
+  line-height: 1.9;
+}
+
+/* Animações de entrada — modais e troca de tela. `prefers-reduced-motion`
+   e o toggle "reduzir animações" (ver AccessibilityMenu.tsx) já forçam
+   animation-duration para ~0 acima, então isso desliga sozinho para quem
+   ativar qualquer um dos dois, sem precisar de lógica extra aqui. */
+
+@keyframes lume-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes lume-scale-in {
+  from { opacity: 0; transform: scale(0.96) translateY(4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes lume-view-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-overlay { animation: lume-fade-in 0.15s ease-out; }
+
+/* Botão flutuante de acessibilidade (AccessibilityMenu.tsx): some enquanto
+   há um modal aberto (ficaria por cima dos botões do modal) e as barras de
+   ação fixas no rodapé reservam espaço para ele (.fab-safe). */
+body:has(.modal-overlay) .a11y-fab { visibility: hidden; }
+.fab-safe { padding-right: 84px !important; }
+@media (max-width: 640px) {
+  .fab-safe { padding-left: 16px !important; }
+  /* O indicador de passos no topo já mostra o passo atual. */
+  .fab-safe .step-count { display: none; }
+}
+
+/* Avisos de confirmação (src/components/Toaster.tsx): centralizados embaixo
+   — à esquerda cobririam o usuário/Sair do menu; à direita, o botão de
+   acessibilidade. */
+.toast-region {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 300;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
+}
+.toast { pointer-events: auto; animation: lume-scale-in 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+.modal-card { animation: lume-scale-in 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+.view-fade-in { animation: lume-view-in 0.18s ease-out; }
+
+html[data-a11y-contrast='high'] {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --fg: #000000;
+  --fg-2: #000000;
+  --muted: #3D3D3D;
+  --border: #000000;
+  --border-light: #4D4D4D;
+  --primary: #000000;
+  --primary-light: #E5E5E5;
+  --primary-fg: #FFFFFF;
+  --amber: #8A5A00;
+  --amber-light: #FFF3D6;
+  --green: #14532D;
+  --green-light: #D9F2E3;
+  --red: #7A1212;
+  --red-light: #FBE0E0;
+  --teal: #0B4A4A;
+  --teal-light: #D8EFEF;
+  --purple: #4B2E73;
+  --purple-light: #ECE3F7;
+}
+
+/* Texto só para leitores de tela (ex.: título de página sem título visível). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

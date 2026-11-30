@@ -1,0 +1,23 @@
+# Worker de keep-alive — só necessário se o projeto Supabase de produção
+# estiver no plano Free (que pausa após ~7 dias sem atividade de API). Ver
+# README.md#healthcheck-e-keep-alive para quando isto é ou não necessário,
+# e como desativar (basta não fazer deploy deste Worker / rodar
+# `wrangler delete`, e sua remoção não afeta a Pages Function /health).
+#
+# Deploy (a partir desta pasta): `wrangler deploy`
+# Requer HEALTHCHECK_URL configurada abaixo com o domínio de produção real
+# do Cloudflare Pages (nunca localhost).
+
+name = "lume-keepalive"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+# Uma vez por dia — larga margem de segurança contra a janela de ~7 dias de
+# inatividade do Supabase Free, sem gerar nenhuma carga real (uma requisição
+# HTTP leve por dia). CPU time por execução é trivial (só um fetch), bem
+# dentro do limite do plano Free de Workers.
+[triggers]
+crons = ["0 6 * * *"]
+
+[vars]
+HEALTHCHECK_URL = "https://SUBSTITUA-PELO-DOMINIO-DE-PRODUCAO.pages.dev/health"

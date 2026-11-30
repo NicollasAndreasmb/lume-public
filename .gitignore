@@ -1,0 +1,28 @@
+# Dependências e builds
+node_modules/
+dist/
+build/
+.cache/
+.vite/
+coverage/
+*.tsbuildinfo
+vite.config.*.timestamp-*
+
+# Segredos e configuração local — nunca versionar (exceto o exemplo)
+.env*
+!.env.example
+
+# Deploy
+.vercel/
+
+# Logs e temporários
+logs/
+*.log
+*-debug.log*
+.tmp-*
+
+# Configuração local de editores/ferramentas de desenvolvimento
+.claude/
+.idea/
+.vscode/
+.DS_Store
